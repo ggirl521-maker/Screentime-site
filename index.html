@@ -8,10 +8,29 @@ main{max-width:680px;margin:0 auto;padding:48px 24px}
 h1,h2{font-family:"New York",Georgia,serif;color:#722F3B} h1{font-size:2.2rem;margin-bottom:.2em} h2{font-size:1.25rem;margin-top:2em}
 .lead{font-size:1.15rem;color:#5b4d4b;margin-top:0} a{color:#722F3B} li{margin:.4em 0}
 .card{background:#fffaf5;border:1px solid #e8dccf;border-radius:14px;padding:16px 20px;margin:1.5em 0}
+form label{display:block;font-size:.9rem;font-weight:600;color:#5b4d4b;margin:.8em 0 .3em}
+form input{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #e8dccf;border-radius:12px;background:#fff}
+form button{margin-top:1em;width:100%;font:inherit;font-weight:600;color:#fff;background:#722F3B;border:0;border-radius:12px;padding:13px}
+form button:disabled{opacity:.6} .hp{position:absolute;left:-5000px} #wl-msg{margin-top:.8em;font-weight:600}
 footer{margin-top:3em;font-size:.9rem;color:#8a7b78}
 </style></head><body><main>
 <h1>Screentime</h1>
 <p class="lead">Your TV journal for iPhone. Rate shows and every season, track your progress, rank your favorites and see what your friends are watching.</p>
+
+<div class="card" id="waitlist">
+<h2 style="margin-top:0">Join the waitlist</h2>
+<p>Screentime is invite-only while we're getting started. Join the waitlist and we'll email you when it's ready. Sign up in the app with the same email and you won't need an invite code.</p>
+<form id="wl-form">
+<label for="wl-name">Name (optional)</label>
+<input id="wl-name" name="name" maxlength="60" autocomplete="name">
+<label for="wl-email">Email</label>
+<input id="wl-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+<div class="hp" aria-hidden="true"><label for="wl-website">Leave this empty</label><input id="wl-website" name="website" tabindex="-1" autocomplete="off"></div>
+<button type="submit">Join the waitlist</button>
+<p id="wl-msg" role="status"></p>
+</form>
+<p style="font-size:.85rem;color:#8a7b78">We only use your email to tell you when Screentime is ready. See the <a href="privacy/">privacy policy</a>.</p>
+</div>
 
 <div class="card">
 <strong>Need help?</strong> Email <a href="mailto:screentime.app.support@gmail.com">screentime.app.support@gmail.com</a>. We usually reply within a day or two.
@@ -24,6 +43,7 @@ footer{margin-top:3em;font-size:.9rem;color:#8a7b78}
 <li>tap <strong>Request an invite</strong> on the sign-up screen. We'll email you a code when your request is approved.</li>
 </ul>
 <p>Each code works once. Codes aren't case-sensitive, and the dash is optional.</p>
+<p>On the waitlist? Leave the invite code blank and sign up with the email you joined with.</p>
 
 <h2>Common questions</h2>
 <p><strong>I didn't get the confirmation email.</strong> Check your spam folder, then try signing up again. Still stuck? Email us.</p>
@@ -37,4 +57,38 @@ footer{margin-top:3em;font-size:.9rem;color:#8a7b78}
 <p>Read the <a href="privacy/">Screentime Privacy Policy</a>.</p>
 
 <footer>© 2026 Screentime</footer>
+<script>
+(function () {
+  var form = document.getElementById("wl-form");
+  var msg = document.getElementById("wl-msg");
+  var messages = {
+    joined: "You're on the list! We'll email you when Screentime is ready.",
+    already_joined: "You're already on the list. We'll be in touch!",
+    busy: "Lots of people are joining right now. Please try again in an hour.",
+    invalid: "That email address doesn't look right."
+  };
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var button = form.querySelector("button");
+    button.disabled = true;
+    msg.textContent = "";
+    fetch("https://thxdhsundpowihzqmpbl.supabase.co/functions/v1/join-waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("wl-name").value,
+        email: document.getElementById("wl-email").value,
+        website: document.getElementById("wl-website").value
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        msg.textContent = messages[data.result] || data.error || "Something went wrong. Please try again.";
+        if (data.result === "joined" || data.result === "already_joined") form.reset();
+      })
+      .catch(function () { msg.textContent = "Couldn't reach Screentime. Check your connection and try again."; })
+      .finally(function () { button.disabled = false; });
+  });
+})();
+</script>
 </main></body></html>
